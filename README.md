@@ -1,3 +1,18 @@
+This fork
+---------
+
+A fork of [marijnheule/CnC](https://github.com/marijnheule/CnC) with three changes to `march_cu`, one
+commit each:
+
+* it builds with GCC 10 and later: the global variables are declared in the headers and defined once, in
+  the new file `march_cu/globals.c` (upstream issue #6);
+* the solver pointers in `march_cu/microsat.c` are moved with the arena when it is reallocated, so
+  large formulas (more than about 830,000 variables) no longer crash (as proposed in upstream PRs #4 and #5);
+* the option `-V n` restricts the cube variables to the variables 1..n.
+
+The files keep their licences (for example the MIT licence of `microsat.c` and the GNU GPL of
+`preselect.c`); the changes are offered under the same terms as the files they change.
+
 Cube-and-Conquer SAT solver
 ===========================
 

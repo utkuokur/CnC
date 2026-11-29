@@ -77,9 +77,38 @@ void assume (struct solver* S, int lit) {                          // Add the as
 
 int* getMemory (struct solver* S, int mem_size) {                  // Allocate memory of size mem_size
   if (S->mem_used + mem_size > S->mem_max) {                       // In case the code is used within a code base
+    // Several solver fields are raw pointers into the arena (false/first carry
+    // an offset of nVars; forced/processed/assigned point inside falseStack).
+    // A realloc may move the arena, so every such pointer is re-based by its
+    // element offset.  Without this, a formula large enough to trigger a
+    // realloc during clause loading segfaults in addWatch.
+    int *old = S->DB;
+    long o_ass = S->assumptions ? S->assumptions - old : -1, o_mod = S->model ? S->model - old : -1,
+         o_nxt = S->next ? S->next - old : -1,  o_prv = S->prev ? S->prev - old : -1,
+         o_buf = S->buffer ? S->buffer - old : -1, o_rsn = S->reason ? S->reason - old : -1,
+         o_fst = S->falseStack ? S->falseStack - old : -1,
+         o_frc = S->forced ? S->forced - old : -1, o_prc = S->processed ? S->processed - old : -1,
+         o_asg = S->assigned ? S->assigned - old : -1,
+         o_fal = S->false ? S->false - old : -1, o_fir = S->first ? S->first - old : -1,
+         o_ah  = S->assumeHead ? S->assumeHead - old : -1;
     S->mem_max = 3 * (S->mem_used + mem_size) / 2;                 // Increase the maximum allowed memory by ~50%
     printf ("c reallocating memory to %i\n", S->mem_max);
-    S->DB = realloc (S->DB, sizeof(int) * S->mem_max); }           // And allocated the database appropriately
+    S->DB = realloc (S->DB, sizeof(int) * S->mem_max);             // And allocated the database appropriately
+    if (S->DB != old) {
+      if (o_ass >= 0) S->assumptions = S->DB + o_ass;
+      if (o_mod >= 0) S->model = S->DB + o_mod;
+      if (o_nxt >= 0) S->next = S->DB + o_nxt;
+      if (o_prv >= 0) S->prev = S->DB + o_prv;
+      if (o_buf >= 0) S->buffer = S->DB + o_buf;
+      if (o_rsn >= 0) S->reason = S->DB + o_rsn;
+      if (o_fst >= 0) S->falseStack = S->DB + o_fst;
+      if (o_frc >= 0) S->forced = S->DB + o_frc;
+      if (o_prc >= 0) S->processed = S->DB + o_prc;
+      if (o_asg >= 0) S->assigned = S->DB + o_asg;
+      if (o_fal >= 0) S->false = S->DB + o_fal;
+      if (o_fir >= 0) S->first = S->DB + o_fir;
+      if (o_ah >= 0) S->assumeHead = S->DB + o_ah;
+    } }
   int *store = (S->DB + S->mem_used);                              // Compute a pointer to the new memory location
   S->mem_used += mem_size;                                         // Update the size of the used memory
   return store; }                                                  // Return the pointer
@@ -232,12 +261,17 @@ void initCDCL (struct solver* S, int n, int m) {
   if (n < 1)   n = 1;                  // The code assumes that there is at least one variable
   S->nVars       = n;                  // Set the number of variables
   S->nClauses    = m;                  // Set the number of clauases
-  S->mem_max     = 10000000;           // Set the initial maximum memory
+  // Room for the per-variable arrays below from the start: the original
+  // fixed arena of 10M ints is too small for more than about 830k variables,
+  // which forced a reallocation while the solver was being set up.
+  S->mem_max     = 12 * ((long) n + 1) + 10000000;   // per-variable arrays + headroom
   S->mem_used    = 0;                  // The number of integers allocated in the DB
   S->nLemmas     = 0;                  // The number of learned clauses -- redundant means learned
   S->nConflicts  = 0;                  // Under of conflicts which is used to updates scores
   S->maxLemmas   = 20000;               // Initial maximum number of learnt clauses
 
+  S->assumptions = S->assumeHead = S->model = S->next = S->prev = S->buffer = S->reason = NULL;
+  S->falseStack = S->forced = S->processed = S->assigned = S->false = S->first = NULL;
   S->DB = (int *) malloc (sizeof (int) * S->mem_max); // Allocate the initial database
   S->assumptions = getMemory (S, n+1); // List of assumptions (for incremental SAT)
   S->model       = getMemory (S, n+1); // Full assignment of the (Boolean) variables (initially set to false)

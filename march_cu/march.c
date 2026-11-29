@@ -112,6 +112,7 @@ int main (int argc, char** argv) {
     if (strcmp(argv[i], "-#"  ) == 0) { sharp_mode = 1;                }
     if (strcmp(argv[i], "-q"  ) == 0) { quiet_mode = 1;                }
     if (strcmp(argv[i], "-d"  ) == 0) { cut_depth  = strtoul (argv[i+1], NULL, 10); }
+    if (strcmp(argv[i], "-V"  ) == 0) { candidate_var_max = strtoul (argv[i+1], NULL, 10); }
     if (strcmp(argv[i], "-n"  ) == 0) { cut_var    = strtoul (argv[i+1], NULL, 10); }
     if (strcmp(argv[i], "-l"  ) == 0) { cubeLimit  = strtoul (argv[i+1], NULL, 10); }
     if (strcmp(argv[i], "-L"  ) == 0) { hardLimit  = strtoul (argv[i+1], NULL, 10); }

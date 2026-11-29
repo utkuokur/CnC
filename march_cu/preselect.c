@@ -181,6 +181,7 @@ int ConstructCandidatesSet( )
 	    UNFIX(_freevar);
 
 	    if( _freevar > original_nrofvars )                            continue;
+	    if( candidate_var_max > 0 && _freevar > candidate_var_max )  continue;
 	    if( (VeqDepends[ _freevar ] == EQUIVALENT) && eq_check_flag ) continue;
 //	    if( VeqDepends[ _freevar ] != INDEPENDENT )                   continue;
 

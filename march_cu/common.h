@@ -458,6 +458,8 @@ extern int *freevarsArray;
 /* statistics */
 extern int nrofvars, nrofclauses, nrofceq, nroforigvars;
 extern int original_nrofvars, original_nrofclauses;
+/* lookahead candidates are restricted to the variables <= candidate_var_max (option -V; 0: no restriction) */
+extern int candidate_var_max;
 extern int freevars, activevars, depth;
 
 extern int **Ceq, **Veq, **VeqLUT, *CeqValues, *CeqSizes;

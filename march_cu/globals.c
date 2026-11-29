@@ -65,6 +65,7 @@ double *lengthWeight;
 int *freevarsArray;
 int nrofvars, nrofclauses, nrofceq, nroforigvars;
 int original_nrofvars, original_nrofclauses;
+int candidate_var_max;
 int freevars, activevars, depth;
 int **Ceq, **Veq, **VeqLUT, *CeqValues, *CeqSizes;
 int *CeqStamps;
